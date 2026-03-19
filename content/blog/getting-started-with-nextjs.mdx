@@ -1,0 +1,106 @@
+---
+title: "Getting Started with Next.js 14"
+date: "2024-03-15"
+description: "Learn how to build modern web applications with Next.js 14, featuring the App Router, Server Components, and more."
+tags: ["Next.js", "React", "Web Development", "Tutorial"]
+---
+
+# Getting Started with Next.js 14
+
+Next.js 14 brings exciting new features and improvements that make building modern web applications even easier. In this guide, we'll explore the fundamentals and build a simple application together.
+
+## What is Next.js?
+
+Next.js is a powerful React framework that enables you to build full-stack web applications with ease. It provides features like:
+
+- **Server-Side Rendering (SSR)** - Improved performance and SEO
+- **Static Site Generation (SSG)** - Pre-render pages at build time
+- **App Router** - New file-system based routing
+- **Server Components** - Reduce JavaScript bundle size
+
+## Setting Up Your Project
+
+To create a new Next.js project, run:
+
+```bash
+npx create-next-app@latest my-app
+cd my-app
+npm run dev
+```
+
+This will create a new Next.js application with all the necessary dependencies and configuration.
+
+## Understanding the App Router
+
+The App Router introduces a new way to structure your application using the `app` directory:
+
+```
+app/
+  layout.tsx      # Root layout
+  page.tsx        # Home page
+  about/
+    page.tsx      # About page
+```
+
+Each folder represents a route segment, and `page.tsx` files define the UI for that route.
+
+## Creating Your First Page
+
+Here's a simple example of a page component:
+
+```tsx
+export default function Home() {
+  return (
+    <main>
+      <h1>Welcome to Next.js!</h1>
+      <p>This is your first page.</p>
+    </main>
+  );
+}
+```
+
+## Server Components by Default
+
+In Next.js 14, components in the `app` directory are Server Components by default. This means they render on the server, reducing the amount of JavaScript sent to the client.
+
+To create a Client Component (when you need interactivity), add the `'use client'` directive:
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+
+export default function Counter() {
+  const [count, setCount] = useState(0);
+  
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      Count: {count}
+    </button>
+  );
+}
+```
+
+## Data Fetching
+
+Next.js makes data fetching simple with async components:
+
+```tsx
+async function getData() {
+  const res = await fetch('https://api.example.com/data');
+  return res.json();
+}
+
+export default async function Page() {
+  const data = await getData();
+  
+  return <div>{/* Render your data */}</div>;
+}
+```
+
+## Conclusion
+
+Next.js 14 is a powerful framework that simplifies building modern web applications. With features like the App Router and Server Components, you can create fast, SEO-friendly applications with ease.
+
+Ready to build something amazing? Start exploring the [Next.js documentation](https://nextjs.org/docs) today!
+

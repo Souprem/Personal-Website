@@ -1,0 +1,177 @@
+---
+title: "Building Scalable REST APIs with Node.js"
+date: "2024-02-28"
+description: "Best practices and patterns for designing and implementing scalable REST APIs using Node.js and Express."
+tags: ["Node.js", "API", "Backend", "Express"]
+---
+
+# Building Scalable REST APIs with Node.js
+
+Creating a well-designed API is crucial for building maintainable and scalable applications. In this post, we'll explore best practices for building REST APIs with Node.js and Express.
+
+## Project Structure
+
+A clean project structure is the foundation of a scalable application:
+
+```
+src/
+  controllers/
+  models/
+  routes/
+  middleware/
+  utils/
+  config/
+  index.js
+```
+
+## Setting Up Express
+
+First, let's set up a basic Express server:
+
+```javascript
+const express = require('express');
+const app = express();
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+```
+
+## Designing RESTful Routes
+
+Follow REST conventions for your API endpoints:
+
+- `GET /api/users` - Get all users
+- `GET /api/users/:id` - Get a specific user
+- `POST /api/users` - Create a new user
+- `PUT /api/users/:id` - Update a user
+- `DELETE /api/users/:id` - Delete a user
+
+## Controller Pattern
+
+Separate your business logic into controllers:
+
+```javascript
+// controllers/userController.js
+const User = require('../models/User');
+
+exports.getAllUsers = async (req, res) => {
+  try {
+    const users = await User.find();
+    res.json({ success: true, data: users });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+exports.getUserById = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'User not found' });
+    }
+    res.json({ success: true, data: user });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+```
+
+## Error Handling
+
+Implement a centralized error handling middleware:
+
+```javascript
+// middleware/errorHandler.js
+const errorHandler = (err, req, res, next) => {
+  console.error(err.stack);
+  
+  res.status(err.statusCode || 500).json({
+    success: false,
+    error: err.message || 'Server Error',
+  });
+};
+
+module.exports = errorHandler;
+```
+
+## Input Validation
+
+Always validate user input to prevent security issues:
+
+```javascript
+const { body, validationResult } = require('express-validator');
+
+const validateUser = [
+  body('email').isEmail().normalizeEmail(),
+  body('password').isLength({ min: 6 }),
+  (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+    next();
+  },
+];
+```
+
+## Authentication & Authorization
+
+Implement JWT-based authentication:
+
+```javascript
+const jwt = require('jsonwebtoken');
+
+const auth = async (req, res, next) => {
+  try {
+    const token = req.header('Authorization').replace('Bearer ', '');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = decoded;
+    next();
+  } catch (error) {
+    res.status(401).json({ error: 'Please authenticate' });
+  }
+};
+```
+
+## Rate Limiting
+
+Protect your API from abuse with rate limiting:
+
+```javascript
+const rateLimit = require('express-rate-limit');
+
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP to 100 requests per windowMs
+});
+
+app.use('/api/', limiter);
+```
+
+## API Documentation
+
+Document your API endpoints clearly. Consider using tools like Swagger/OpenAPI:
+
+```javascript
+/**
+ * @swagger
+ * /api/users:
+ *   get:
+ *     summary: Retrieve a list of users
+ *     responses:
+ *       200:
+ *         description: A list of users
+ */
+```
+
+## Conclusion
+
+Building scalable APIs requires careful planning and adherence to best practices. By following these patterns, you'll create APIs that are maintainable, secure, and easy to work with.
+
+Remember to always validate input, handle errors gracefully, and document your endpoints thoroughly. Happy coding!
+
